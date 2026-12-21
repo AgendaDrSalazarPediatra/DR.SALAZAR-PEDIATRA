@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Agenda de citas de Dr. Salazar Pediatra">
+<title>Agenda | Dr. Salazar Pediatra</title>
+<style>
+:root{--navy:#10243f;--gold:#c9a85b;--ink:#1c2938;--muted:#667487;--paper:#f6f8fb;--line:#e2e7ee;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:white;padding:26px 20px 34px}.wrap{max-width:900px;margin:auto}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border:1px solid var(--gold);border-radius:14px;display:grid;place-items:center;color:var(--gold);font-size:23px}
+.brand strong{display:block;letter-spacing:.08em}.brand small{color:#e1c77f;letter-spacing:.18em;font-size:11px}
+.hero{padding-top:26px}.eyebrow{color:#e1c77f;font-size:12px;letter-spacing:.16em;text-transform:uppercase}.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0}.hero p{color:#d6deea;margin:0}
+main{max-width:900px;margin:-14px auto 50px;padding:0 16px}.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 35px #10243f0d}
+h2{font-size:22px;margin:0 0 5px;color:var(--navy)}.sub{color:var(--muted);margin:0 0 22px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{margin-bottom:15px}label{display:block;font-weight:650;font-size:13px;margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px 13px;border:1px solid #cfd7e2;border-radius:10px;background:#fff;color:var(--ink);font:inherit}input:focus,select:focus{outline:3px solid #c9a85b33;border-color:var(--gold)}
+button{border:0;border-radius:11px;background:var(--navy);color:white;padding:13px 18px;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.gold{color:var(--navy);background:var(--gold)}.slots{display:flex;flex-wrap:wrap;gap:9px}.slot{background:white;border:1px solid #cfd7e2;color:var(--navy);padding:9px 14px;border-radius:9px}.slot.selected{background:var(--navy);color:white;border-color:var(--navy)}
+.price{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:16px 0;margin-top:8px}.price strong{font-size:20px;color:var(--navy)}
+.notice{font-size:12px;color:var(--muted);margin-top:18px}.status{padding:12px;border-radius:10px;margin-top:14px;display:none}.status.error{display:block;background:#fff0ef;color:#9d2d25}.status.ok{display:block;background:#edf8f0;color:#176b36}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:620px){.grid{grid-template-columns:1fr;gap:0}.hero{padding-top:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><div class="mark">✚</div><div><strong>DR. SALAZAR</strong><small>P E D I A T R A</small></div></div>
+  <div class="hero"><div class="eyebrow">Medicina infantil con vocación y corazón</div><h1>Agenda la consulta de tu pequeño.</h1><p>Elige un horario disponible de manera sencilla.</p></div>
+</div></header>
+<main><section class="panel">
+  <h2>Reserva tu consulta</h2><p class="sub">Completa los datos para solicitar tu cita pediátrica.</p>
+  <form id="booking">
+    <div class="grid">
+      <div class="field"><label for="guardian">Nombre del padre, madre o tutor *</label><input id="guardian" name="guardian" autocomplete="name" required maxlength="100" placeholder="Nombre completo"></div>
+      <div class="field"><label for="phone">Teléfono de contacto *</label><input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="20" placeholder="Número de WhatsApp"></div>
+      <div class="field"><label for="child">Nombre del paciente *</label><input id="child" name="child" required maxlength="100" placeholder="Nombre del niño o niña"></div>
+      <div class="field"><label for="birth">Fecha de nacimiento *</label><input id="birth" name="birth" type="date" required></div>
+    </div>
+    <div class="grid">
+      <div class="field"><label for="date">Fecha de consulta *</label><input id="date" name="date" type="date" required></div>
+      <div class="field"><label>Horario disponible *</label><div id="slots" class="slots"><span class="notice">Selecciona primero una fecha.</span></div><input type="hidden" id="time" name="time" required></div>
+    </div>
+    <div class="price"><span>Consulta pediátrica · 60 minutos</span><strong>$400 MXN</strong></div>
+    <button class="gold" id="submit" type="submit" disabled>Confirmar reservación</button>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </form>
+  <p class="notice">Aviso: esta página solicita únicamente datos para gestionar la cita. No ingreses diagnósticos, síntomas ni información clínica. La reserva se confirmará cuando el sistema esté conectado y responda correctamente.</p>
+</section></main>
+<footer>Dr. Salazar Pediatra · Medicina infantil con vocación y corazón</footer>
+<script>
+/*
+  CONFIGURACIÓN:
+  1) Publica el archivo Code.gs como aplicación web de Google Apps Script.
+  2) Pega aquí la URL /exec que te proporcione Google.
+  3) No publiques datos privados ni claves en este archivo.
+*/
+const API_URL = "https://script.google.com/macros/s/AKfycbyj75yRGTyyTMWCTpd04xd1LLojMy-g_zMaikboLwg_Aw61px0a8bTZJEuh7J6_1bk/exec";
+const CONFIG = {schedule:{1:{start:9,end:18},2:{start:9,end:18},3:{start:9,end:18},4:{start:9,end:18},5:{start:9,end:18},6:{start:11,end:14}}, duration:60, minNoticeMinutes:60};
+const dateInput=document.querySelector("#date"), slots=document.querySelector("#slots"), timeInput=document.querySelector("#time"), submit=document.querySelector("#submit"), form=document.querySelector("#booking"), statusBox=document.querySelector("#status");
+const pad=n=>String(n).padStart(2,"0");
+const dateStr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=new Date(); dateInput.min=dateStr(today);
+let chosen=null;
+function message(text,type){statusBox.textContent=text;statusBox.className="status "+type}
+function showSlots(list){slots.innerHTML="";chosen=null;timeInput.value="";submit.disabled=true;
+ if(!list.length){slots.textContent="No hay horarios disponibles para esta fecha.";return}
+ list.forEach(t=>{const b=document.createElement("button");b.type="button";b.className="slot";b.textContent=t;b.addEventListener("click",()=>{document.querySelectorAll(".slot").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");chosen=t;timeInput.value=t;submit.disabled=false});slots.append(b)})}
+function candidateSlots(date){
+ const d=new Date(date+"T12:00:00"); if(!CONFIG.days.includes(d.getDay()))return [];
+ const out=[];for(let h=CONFIG.startHour;h*60+CONFIG.duration<=CONFIG.endHour*60;h++)out.push(`${pad(h)}:00`);
+ const min=new Date(Date.now()+CONFIG.minNoticeMinutes*60000);
+ return out.filter(t=>new Date(`${date}T${t}:00`).getTime()>=min.getTime());
+}
+dateInput.addEventListener("change",async()=>{
+ message("","");showSlots([]);if(!dateInput.value)return;
+ const d=new Date(dateInput.value+"T12:00:00");if(!CONFIG.schedule[d.getDay()]){message("No hay atención disponible ese día.","error");return}
+ if(API_URL.startsWith("PEGA_")){showSlots(candidateSlots(dateInput.value));message("Vista preliminar: estos horarios son ilustrativos. Conecta Google Apps Script para consultar disponibilidad real.","error");return}
+ slots.textContent="Consultando disponibilidad…";
+ try{const r=await fetch(`${API_URL}?action=availability&date=${encodeURIComponent(dateInput.value)}`);const data=await r.json();if(!data.ok)throw new Error(data.message||"No se pudo consultar la agenda.");showSlots(data.slots||[])}
+ catch(e){showSlots([]);message("No fue posible consultar la agenda. Intenta nuevamente más tarde.","error")}
+});
+form.addEventListener("submit",async e=>{
+ e.preventDefault();if(!chosen)return;
+ if(API_URL.startsWith("PEGA_")){message("La maqueta está lista, pero aún falta conectar Google Apps Script. No se ha creado ninguna cita.","error");return}
+ submit.disabled=true;submit.textContent="Procesando…";
+ const payload=Object.fromEntries(new FormData(form).entries());payload.action="book";
+ try{const r=await fetch(API_URL,{method:"POST",body:JSON.stringify(payload),headers:{"Content-Type":"text/plain;charset=utf-8"}});const data=await r.json();if(!data.ok)throw new Error(data.message||"No se pudo completar la reservación.");message("¡Tu cita quedó registrada! Revisa el mensaje de confirmación o contacta al consultorio si necesitas ayuda.","ok");form.reset();slots.textContent="Selecciona una nueva fecha.";chosen=null;timeInput.value=""}
+ catch(err){message(err.message||"Ocurrió un error. Intenta de nuevo.","error")}
+ finally{submit.textContent="Confirmar reservación";submit.disabled=true}
+});
+</script>
+</body></html>
